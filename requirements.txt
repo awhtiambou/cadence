@@ -1,2 +1,4 @@
 openai
 python-dotenv>=1.0.0
+chromadb>=0.5.0
+tiktoken
