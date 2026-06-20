@@ -5,3 +5,5 @@ tiktoken
 sentence-transformers
 pandas 
 mcp 
+fastapi 
+uvicorn

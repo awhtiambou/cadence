@@ -47,25 +47,27 @@ SYSTEM = (
     "Base your answer only on tool results, be concise, and say which tool/source you used."
 )
 
-def run(question: str, max_steps: int = 5, verbose: bool = True):
+def run(question: str, max_steps: int = 5, verbose: bool = True, return_trace: bool = False):
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": question}]
+    trace = []
     for _ in range(max_steps):
         resp = _client.chat.completions.create(
             model=CHAT_MODEL, messages=messages,
             tools=TOOLS, tool_choice="auto", temperature=0.1,
         )
         msg = resp.choices[0].message
-        if not msg.tool_calls:           # no tool requested -> final answer
-            return msg.content
-        # Echo the assistant's tool request back into the conversation
+        if not msg.tool_calls:
+            return (msg.content, trace) if return_trace else msg.content
         messages.append({"role": "assistant", "content": msg.content,
                          "tool_calls": [tc.model_dump() for tc in msg.tool_calls]})
         for tc in msg.tool_calls:
             args = json.loads(tc.function.arguments)
+            trace.append({"tool": tc.function.name, "args": args})
             if verbose:
                 print(f"  [tool] {tc.function.name}({args})")
             result = _dispatch(tc.function.name, args)
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": json.dumps(result, ensure_ascii=False, default=str)})
-    return "Stopped: too many steps."
+    out = "Stopped: too many steps."
+    return (out, trace) if return_trace else out
