@@ -1,9 +1,12 @@
 import chromadb
 from core.llm import embed, chat
 from core.rerank import rerank
+from pathlib import Path
+
+_DB_PATH = str(Path(__file__).resolve().parent.parent / ".chroma")
 
 COLLECTION = "gtfs"
-_col = chromadb.PersistentClient(path=".chroma").get_collection(COLLECTION)
+_col = chromadb.PersistentClient(path=_DB_PATH).get_collection(COLLECTION)
 
 SYSTEM_PROMPT = (
     "You are a precise assistant for the GTFS public-transit specification. "

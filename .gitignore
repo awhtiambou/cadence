@@ -5,3 +5,6 @@ __pycache__/
 .chroma/
 data/raw/
 .DS_Store
+*.db
+*.log
+*.sqlite
